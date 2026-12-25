@@ -20,7 +20,6 @@
     --btn-active-text: #0a0e17;
     --input-bg: #111827;
     --input-border: #2b384c;
-    --slider-track: #1c2536;
   }
 
   body.light-mode {
@@ -35,7 +34,6 @@
     --btn-active-text: #ffffff;
     --input-bg: #f1f5f9;
     --input-border: #cbd5e1;
-    --slider-track: #cbd5e1;
   }
 
   body {
@@ -87,7 +85,7 @@
     align-items: center;
   }
 
-  .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn, .install-btn {
+  .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn {
     background: var(--btn-bg);
     color: var(--btn-text);
     border: 1px solid var(--border-color);
@@ -111,10 +109,21 @@
     color: #e8a598;
   }
 
+  /* Bright green APP install/download button */
   .install-btn {
-    border-color: #4ade80;
-    color: #4ade80;
+    background: #16a34a;
+    color: #ffffff;
+    border: 1px solid #4ade80;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-family: monospace;
+    font-size: 10.5px;
     font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .install-btn:hover {
+    background: #22c55e;
   }
 
   .controls-row {
@@ -182,6 +191,7 @@
   .stats {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 10.5px;
     color: var(--text-muted);
     border-top: 1px solid var(--border-color);
@@ -248,7 +258,8 @@
     <div class="stats">
       <span id="attempts">ATTEMPT 01</span>
       <span id="shapeLabel">SHAPE: CIRCLE</span>
-      <span id="status">Built by Eden v2.0</span>
+      <button class="install-btn" id="installBtnBottom">⬇ INSTALL / DOWNLOAD</button>
+      <span id="status">Built by Eden v2.1</span>
     </div>
   </div>
 </div>
@@ -259,6 +270,7 @@
   const themeBtn = document.getElementById('themeToggle');
   const resetBtn = document.getElementById('resetBtn');
   const installBtn = document.getElementById('installBtn');
+  const installBtnBottom = document.getElementById('installBtnBottom');
   const diffBtns = document.querySelectorAll('.diff-btn');
   const shapeModeBtn = document.getElementById('shapeModeBtn');
   const nameModeBtn = document.getElementById('nameModeBtn');
@@ -273,17 +285,19 @@
 
   // PWA Install Prompt + Offline Download fallback
   let deferredPrompt = null;
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
   });
 
-  installBtn.addEventListener('click', async () => {
+  async function handleInstallClick(btn) {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
-        installBtn.innerText = 'INSTALLED';
+        installBtn.innerText = '✓ INSTALLED';
+        if (installBtnBottom) installBtnBottom.innerText = '✓ INSTALLED';
       }
       deferredPrompt = null;
     } else {
@@ -296,10 +310,13 @@
       a.click();
       URL.revokeObjectURL(url);
     }
-    installBtn.blur();
-  });
+    btn.blur();
+  }
 
-  // Register Service Worker for offline support (if sw.js exists)
+  installBtn.addEventListener('click', () => handleInstallClick(installBtn));
+  installBtnBottom.addEventListener('click', () => handleInstallClick(installBtnBottom));
+
+  // Register Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -688,7 +705,6 @@
     }
     ctx.globalAlpha = 1;
 
-    // Ball trail
     for (let i = 0; i < trail.length; i++) {
       const t = trail[i];
       const alpha = (i + 1) / trail.length * 0.45;
@@ -721,7 +737,6 @@
       ctx.stroke();
     }
 
-    // Combo Badge
     if (combo >= 2) {
       ctx.save();
       ctx.fillStyle = 'rgba(232, 165, 152, 0.18)';
