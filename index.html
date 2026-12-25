@@ -238,7 +238,7 @@
     <div class="stats">
       <span id="attempts">ATTEMPT 01</span>
       <span id="shapeLabel">SHAPE: CIRCLE</span>
-      <span id="status">Built by Eden</span>
+      <span id="status">Built by Eden v2.0</span>
     </div>
   </div>
 </div>
@@ -272,10 +272,14 @@
     playerLabel.innerText = `PLAYER: ${playerName}`;
   });
 
-  // Points
+  // Points + Combo
   let score = 0;
   let bestScore = Number(localStorage.getItem('gridBreakerBest') || 0);
   bestLabel.innerText = `BEST: ${bestScore}`;
+
+  let combo = 0;
+  let maxCombo = 0;
+  let shakeAmount = 0;
 
   function addPoints(amount) {
     score += amount;
@@ -359,7 +363,6 @@
     colorModeBtn.blur();
   });
 
-  // Faster PRO and MAX speeds
   const DIFFICULTIES = {
     easy: { paddleW: 90, ballSpeed: 5.0, tunnelHalf: 40, blockProb: 0.92, pointsPerBlock: 10 },
     pro: { paddleW: 65, ballSpeed: 7.5, tunnelHalf: 30, blockProb: 1.0, pointsPerBlock: 20 },
@@ -421,6 +424,7 @@
   let attempts = 1;
   let grid = [];
   let particles = [];
+  let trail = [];
   let bonusGiven = false;
 
   let bannerText = null;
@@ -558,6 +562,8 @@
     ball.y = PADDLE_Y - BALL_R - 2;
     ball.stuck = true;
     ball.active = true;
+    combo = 0;
+    trail = [];
 
     const angle = (Math.random() * 0.5 - 0.25) - Math.PI / 2;
     ball.vx = Math.cos(angle) * BALL_SPEED;
@@ -577,12 +583,12 @@
     }
   }
 
-  function spawnParticles(x, y, color) {
-    for (let i = 0; i < 4; i++) {
+  function spawnParticles(x, y, color, count = 4) {
+    for (let i = 0; i < count; i++) {
       particles.push({
         x, y,
-        vx: (Math.random() - 0.5) * 3,
-        vy: (Math.random() - 0.5) * 3,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: (Math.random() - 0.5) * 3.5,
         life: 1,
         color
       });
@@ -592,6 +598,14 @@
   function draw() {
     const theme = isLight ? THEMES.light : THEMES.dark;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    if (shakeAmount > 0.2) {
+      ctx.translate(
+        (Math.random() - 0.5) * shakeAmount,
+        (Math.random() - 0.5) * shakeAmount
+      );
+    }
 
     const startX = CX - (COLS * CELL) / 2;
     const startY = CY - (ROWS * CELL) / 2;
@@ -625,7 +639,19 @@
     for (const p of particles) {
       ctx.fillStyle = p.color;
       ctx.globalAlpha = p.life;
-      ctx.fillRect(p.x, p.y, 2, 2);
+      ctx.fillRect(p.x, p.y, 2.5, 2.5);
+    }
+    ctx.globalAlpha = 1;
+
+    // Ball trail
+    for (let i = 0; i < trail.length; i++) {
+      const t = trail[i];
+      const alpha = (i + 1) / trail.length * 0.45;
+      ctx.fillStyle = theme.ballColor;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, BALL_R * (0.4 + 0.6 * (i / trail.length)), 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
 
@@ -650,6 +676,25 @@
       ctx.stroke();
     }
 
+    // Combo Badge
+    if (combo >= 2) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(232, 165, 152, 0.18)';
+      ctx.strokeStyle = '#e8a598';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(CX - 55, 12, 110, 28, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#e8a598';
+      ctx.font = 'bold 15px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`COMBO x${combo}`, CX, 27);
+      ctx.restore();
+    }
+
     if (bannerText && bannerTimer > 0) {
       const isWin = bannerType === 'win';
       const bg = isWin ? theme.bannerWinBg : theme.bannerTryBg;
@@ -671,9 +716,13 @@
       ctx.fillText(bannerText, CX, CY);
       ctx.restore();
     }
+
+    ctx.restore();
   }
 
   function update(dt) {
+    if (shakeAmount > 0) shakeAmount *= 0.85;
+
     if (bannerTimer > 0) {
       bannerTimer -= dt;
       if (bannerTimer <= 0) {
@@ -708,6 +757,9 @@
       ball.x += ball.vx;
       ball.y += ball.vy;
 
+      trail.push({ x: ball.x, y: ball.y });
+      if (trail.length > 8) trail.shift();
+
       if (ball.x - BALL_R < 0) {
         ball.x = BALL_R;
         ball.vx *= -1;
@@ -735,6 +787,7 @@
         ball.vx = Math.sin(bounceAngle) * BALL_SPEED;
         ball.vy = -Math.cos(bounceAngle) * BALL_SPEED;
         ball.y = PADDLE_Y - BALL_R - 1;
+        combo = 0; // reset combo on paddle touch
       }
 
       const startX = CX - (COLS * CELL) / 2;
@@ -745,13 +798,19 @@
       if (row >= 0 && row < ROWS && col >= 0 && col < COLS && grid[row][col]) {
         const blockColor = getBlockColor(row, col);
         grid[row][col] = 0;
-        spawnParticles(ball.x, ball.y, blockColor);
 
-        addPoints(DIFFICULTIES[currentDiff].pointsPerBlock);
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        shakeAmount = Math.min(8, 1.2 + combo * 0.7);
+        spawnParticles(ball.x, ball.y, blockColor, 4 + Math.min(6, combo));
+
+        const mult = Math.min(5, combo);
+        addPoints(DIFFICULTIES[currentDiff].pointsPerBlock * mult);
 
         if (!bonusGiven && countBlocks() === 0) {
           bonusGiven = true;
           addPoints(100);
+          shakeAmount = 8;
           showBanner('WINNER!', 'win', 1200);
 
           setTimeout(() => {
@@ -778,6 +837,7 @@
       if (ball.y > canvas.height + 30) {
         ball.active = false;
         attempts++;
+        combo = 0;
         document.getElementById('attempts').innerText = `ATTEMPT ${String(attempts).padStart(2, '0')}`;
         showBanner('TRY AGAIN', 'try', 1000);
 
@@ -851,6 +911,8 @@
   function resetGame() {
     score = 0;
     attempts = 1;
+    combo = 0;
+    trail = [];
     scoreLabel.innerText = `SCORE: 0`;
     document.getElementById('attempts').innerText = `ATTEMPT 01`;
     bannerText = null;
