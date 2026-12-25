@@ -72,11 +72,10 @@
     left: 12px;
     right: 12px;
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     z-index: 10;
-    gap: 4px;
+    gap: 6px;
   }
 
   .btn-group {
@@ -85,16 +84,17 @@
     align-items: center;
   }
 
-  .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn {
+  .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn, .install-btn {
     background: var(--btn-bg);
     color: var(--btn-text);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    padding: 5px 8px;
+    padding: 4px 7px;
     font-family: monospace;
-    font-size: 10.5px;
+    font-size: 10px;
     cursor: pointer;
     transition: all 0.2s ease;
+    white-space: nowrap;
   }
 
   .diff-btn.active, .mode-btn.active, .color-btn.active {
@@ -109,18 +109,12 @@
     color: #e8a598;
   }
 
-  /* Bright green APP install/download button */
   .install-btn {
     background: #16a34a;
     color: #ffffff;
     border: 1px solid #4ade80;
-    border-radius: 6px;
-    padding: 5px 9px;
-    font-family: monospace;
-    font-size: 10.5px;
     font-weight: bold;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    padding: 4px 8px;
   }
   .install-btn:hover {
     background: #22c55e;
@@ -128,7 +122,7 @@
 
   .controls-row {
     position: absolute;
-    top: 38px;
+    top: 36px;
     left: 12px;
     right: 12px;
     display: flex;
@@ -139,12 +133,12 @@
   }
 
   .player-input {
-    width: 115px;
+    width: 110px;
     background: var(--input-bg);
     color: var(--text-accent);
     border: 1px solid var(--input-border);
     border-radius: 6px;
-    padding: 4px 6px;
+    padding: 3px 6px;
     font-family: monospace;
     font-size: 10px;
     outline: none;
@@ -156,7 +150,7 @@
 
   .sliders {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
   }
 
@@ -169,7 +163,7 @@
   }
 
   .slider-label input[type="range"] {
-    width: 72px;
+    width: 68px;
     accent-color: var(--btn-active-bg);
     cursor: pointer;
   }
@@ -181,7 +175,7 @@
 
   .ui-bottom {
     width: 100%;
-    padding: 0 20px 14px 20px;
+    padding: 0 16px 12px 16px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -228,7 +222,7 @@
       <button class="mode-btn" id="nameModeBtn">NAMES</button>
       <button class="color-btn active" id="colorModeBtn">MIXED</button>
       <button class="theme-btn" id="themeToggle">☀️</button>
-      <button class="install-btn" id="installBtn">⬇ APP</button>
+      <button class="install-btn" id="installBtn" title="Install / Download App">⬇</button>
       <button class="reset-btn" id="resetBtn">↻</button>
     </div>
   </div>
@@ -258,8 +252,7 @@
     <div class="stats">
       <span id="attempts">ATTEMPT 01</span>
       <span id="shapeLabel">SHAPE: CIRCLE</span>
-      <button class="install-btn" id="installBtnBottom">⬇ INSTALL / DOWNLOAD</button>
-      <span id="status">Built by Eden v2.1</span>
+      <span id="status">Built by Eden v2.2</span>
     </div>
   </div>
 </div>
@@ -270,7 +263,6 @@
   const themeBtn = document.getElementById('themeToggle');
   const resetBtn = document.getElementById('resetBtn');
   const installBtn = document.getElementById('installBtn');
-  const installBtnBottom = document.getElementById('installBtnBottom');
   const diffBtns = document.querySelectorAll('.diff-btn');
   const shapeModeBtn = document.getElementById('shapeModeBtn');
   const nameModeBtn = document.getElementById('nameModeBtn');
@@ -291,17 +283,15 @@
     deferredPrompt = e;
   });
 
-  async function handleInstallClick(btn) {
+  installBtn.addEventListener('click', async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
-        installBtn.innerText = '✓ INSTALLED';
-        if (installBtnBottom) installBtnBottom.innerText = '✓ INSTALLED';
+        installBtn.innerText = '✓';
       }
       deferredPrompt = null;
     } else {
-      // Fallback: download standalone HTML file
       const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -310,13 +300,9 @@
       a.click();
       URL.revokeObjectURL(url);
     }
-    btn.blur();
-  }
+    installBtn.blur();
+  });
 
-  installBtn.addEventListener('click', () => handleInstallClick(installBtn));
-  installBtnBottom.addEventListener('click', () => handleInstallClick(installBtnBottom));
-
-  // Register Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
