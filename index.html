@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Space Grid Breaker - Offline</title>
+<title>Eden Grid Breaker - Offline</title>
+<meta name="theme-color" content="#0a1e5e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 520'%3E%3Crect width='520' height='520' rx='40' fill='%23061238'/%3E%3Ctext x='260' y='300' text-anchor='middle' font-family='monospace' font-weight='bold' font-size='130' fill='%23ffffff'%3EEDEN%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg-page: #070a10;
@@ -84,7 +87,7 @@
     align-items: center;
   }
 
-  .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn {
+  .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn, .install-btn {
     background: var(--btn-bg);
     color: var(--btn-text);
     border: 1px solid var(--border-color);
@@ -106,6 +109,12 @@
   .reset-btn {
     border-color: #e8a598;
     color: #e8a598;
+  }
+
+  .install-btn {
+    border-color: #4ade80;
+    color: #4ade80;
+    font-weight: bold;
   }
 
   .controls-row {
@@ -209,6 +218,7 @@
       <button class="mode-btn" id="nameModeBtn">NAMES</button>
       <button class="color-btn active" id="colorModeBtn">MIXED</button>
       <button class="theme-btn" id="themeToggle">☀️</button>
+      <button class="install-btn" id="installBtn">⬇ APP</button>
       <button class="reset-btn" id="resetBtn">↻</button>
     </div>
   </div>
@@ -248,6 +258,7 @@
   const ctx = canvas.getContext('2d');
   const themeBtn = document.getElementById('themeToggle');
   const resetBtn = document.getElementById('resetBtn');
+  const installBtn = document.getElementById('installBtn');
   const diffBtns = document.querySelectorAll('.diff-btn');
   const shapeModeBtn = document.getElementById('shapeModeBtn');
   const nameModeBtn = document.getElementById('nameModeBtn');
@@ -259,6 +270,41 @@
   const playerNameInput = document.getElementById('playerName');
   const barSlider = document.getElementById('barSlider');
   const speedSlider = document.getElementById('speedSlider');
+
+  // PWA Install Prompt + Offline Download fallback
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.innerText = 'INSTALLED';
+      }
+      deferredPrompt = null;
+    } else {
+      // Fallback: download standalone HTML file
+      const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'eden-grid-breaker.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    installBtn.blur();
+  });
+
+  // Register Service Worker for offline support (if sw.js exists)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 
   // Player name
   let playerName = localStorage.getItem('gridBreakerPlayer') || 'GUEST';
@@ -278,7 +324,6 @@
   bestLabel.innerText = `BEST: ${bestScore}`;
 
   let combo = 0;
-  let maxCombo = 0;
   let shakeAmount = 0;
 
   function addPoints(amount) {
@@ -787,7 +832,7 @@
         ball.vx = Math.sin(bounceAngle) * BALL_SPEED;
         ball.vy = -Math.cos(bounceAngle) * BALL_SPEED;
         ball.y = PADDLE_Y - BALL_R - 1;
-        combo = 0; // reset combo on paddle touch
+        combo = 0;
       }
 
       const startX = CX - (COLS * CELL) / 2;
@@ -800,7 +845,6 @@
         grid[row][col] = 0;
 
         combo++;
-        if (combo > maxCombo) maxCombo = combo;
         shakeAmount = Math.min(8, 1.2 + combo * 0.7);
         spawnParticles(ball.x, ball.y, blockColor, 4 + Math.min(6, combo));
 
