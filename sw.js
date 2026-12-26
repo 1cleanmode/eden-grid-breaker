@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eden-grid-breaker-v2';
+const CACHE_NAME = 'eden-grid-breaker-v3.3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
