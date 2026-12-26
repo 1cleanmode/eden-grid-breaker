@@ -41,50 +41,51 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  body {
+  html, body {
     margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     background: var(--bg-page);
     color: var(--text-accent);
     font-family: monospace;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100vw;
-    height: 100dvh;
-    overflow: hidden;
     user-select: none;
     touch-action: none;
-    transition: background 0.25s ease, color 0.25s ease;
   }
 
   .game-container {
-    position: relative;
     width: 100%;
-    max-width: 560px;
-    height: 100%;
-    max-height: 100dvh;
+    height: 100dvh;
     background: var(--bg-container);
-    border: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
     overflow: hidden;
-    transition: background 0.25s ease, border-color 0.25s ease;
+    position: relative;
+    transition: background 0.25s ease;
   }
 
+  /* On desktop, constrain into a centered card */
   @media (min-width: 600px) {
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
     .game-container {
-      height: 96dvh;
-      max-height: 780px;
+      width: 520px;
+      height: 94dvh;
+      max-height: 820px;
+      border: 1px solid var(--border-color);
       border-radius: 14px;
     }
   }
 
-  /* Header controls */
+  /* Header */
   .header-panel {
+    flex-shrink: 0;
     width: 100%;
-    padding: 8px 10px 4px 10px;
+    padding: 8px 10px 4px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -96,7 +97,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 4px;
-    flex-wrap: wrap;
   }
 
   .btn-group {
@@ -110,11 +110,10 @@
     color: var(--btn-text);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    padding: 5px 8px;
+    padding: 5px 7px;
     font-family: monospace;
     font-size: 10px;
     cursor: pointer;
-    transition: all 0.15s ease;
     white-space: nowrap;
   }
 
@@ -132,10 +131,9 @@
 
   .install-btn {
     background: #16a34a;
-    color: #ffffff;
+    color: #fff;
     border: 1px solid #4ade80;
     font-weight: bold;
-    padding: 5px 8px;
   }
 
   .controls-row {
@@ -143,11 +141,10 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
   }
 
   .player-input {
-    width: 105px;
+    width: 95px;
     background: var(--input-bg);
     color: var(--text-accent);
     border: 1px solid var(--input-border);
@@ -156,10 +153,6 @@
     font-family: monospace;
     font-size: 10px;
     outline: none;
-  }
-
-  .player-input::placeholder {
-    color: var(--text-muted);
   }
 
   .sliders {
@@ -179,35 +172,31 @@
   }
 
   .slider-label input[type="range"] {
-    width: 64px;
+    width: 62px;
     accent-color: var(--btn-active-bg);
     cursor: pointer;
   }
 
-  /* Responsive Canvas Wrapper */
+  /* Full-bleed Canvas Area */
   .canvas-wrap {
     flex: 1;
     width: 100%;
     min-height: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     position: relative;
-    padding: 0 4px;
   }
 
   canvas {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    cursor: none;
+    touch-action: none;
   }
 
   /* Footer */
   .ui-bottom {
+    flex-shrink: 0;
     width: 100%;
-    padding: 4px 12px 10px 12px;
+    padding: 4px 12px 10px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -233,28 +222,6 @@
     color: var(--text-muted);
     border-top: 1px solid var(--border-color);
     padding-top: 6px;
-    letter-spacing: 0.3px;
-  }
-
-  /* Small phones tightening */
-  @media (max-width: 420px) {
-    .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn, .install-btn {
-      padding: 4px 6px;
-      font-size: 9px;
-    }
-    .player-input {
-      width: 86px;
-      font-size: 9px;
-    }
-    .slider-label input[type="range"] {
-      width: 52px;
-    }
-    .score-row {
-      font-size: 10px;
-    }
-    .stats {
-      font-size: 8.5px;
-    }
   }
 </style>
 </head>
@@ -273,7 +240,7 @@
         <button class="mode-btn" id="nameModeBtn">NAMES</button>
         <button class="color-btn active" id="colorModeBtn">MIXED</button>
         <button class="theme-btn" id="themeToggle">☀️</button>
-        <button class="install-btn" id="installBtn" title="Install / Download">⬇</button>
+        <button class="install-btn" id="installBtn">⬇</button>
         <button class="reset-btn" id="resetBtn">↻</button>
       </div>
     </div>
@@ -283,7 +250,7 @@
       <div class="sliders">
         <label class="slider-label">
           BAR
-          <input type="range" id="barSlider" min="30" max="140" value="90" step="2">
+          <input type="range" id="barSlider" min="30" max="160" value="90" step="2">
         </label>
         <label class="slider-label">
           SPEED
@@ -294,7 +261,7 @@
   </div>
 
   <div class="canvas-wrap">
-    <canvas id="game" width="560" height="650"></canvas>
+    <canvas id="game"></canvas>
   </div>
 
   <div class="ui-bottom">
@@ -306,7 +273,7 @@
     <div class="stats">
       <span id="attempts">ATTEMPT 01</span>
       <span id="shapeLabel">SHAPE: CIRCLE</span>
-      <span id="status">Built by Eden v3.0</span>
+      <span id="status">Built by Eden v3.1</span>
     </div>
   </div>
 </div>
@@ -328,6 +295,46 @@
   const playerNameInput = document.getElementById('playerName');
   const barSlider = document.getElementById('barSlider');
   const speedSlider = document.getElementById('speedSlider');
+
+  // Dynamic logical canvas dimensions
+  let W = 400;
+  let H = 600;
+  let CX = W / 2;
+  let CY = 220;
+  let PADDLE_Y = 500;
+  let PADDLE_H = 8;
+
+  const COLS = 40;
+  const ROWS = 30;
+  const CELL = 10;
+  const BALL_R = 4;
+
+  function resizeCanvas() {
+    const wrap = canvas.parentElement;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    W = Math.max(300, Math.floor(rect.width));
+    H = Math.max(360, Math.floor(rect.height));
+
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    CX = W / 2;
+    CY = Math.max(165, Math.min(H * 0.38, 255));
+    PADDLE_Y = H - 72;
+
+    if (ball.stuck) {
+      ball.x = paddleX + PADDLE_W / 2;
+      ball.y = PADDLE_Y - BALL_R - 2;
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    if (ball.stuck) resetBall();
+  });
 
   // PWA Install
   let deferredPrompt = null;
@@ -372,7 +379,7 @@
     playerLabel.innerText = `PLAYER: ${playerName}`;
   });
 
-  // Points + Combo
+  // Points & Combo
   let score = 0;
   let bestScore = Number(localStorage.getItem('gridBreakerBest') || 0);
   bestLabel.innerText = `BEST: ${bestScore}`;
@@ -406,13 +413,12 @@
     }
   };
 
-  function toggleTheme() {
+  themeBtn.addEventListener('click', () => {
     isLight = !isLight;
     document.body.classList.toggle('light-mode', isLight);
     themeBtn.innerText = isLight ? '🌙' : '☀️';
     themeBtn.blur();
-  }
-  themeBtn.addEventListener('click', toggleTheme);
+  });
 
   // Palettes
   const PALETTES = [
@@ -449,21 +455,9 @@
   };
   let currentDiff = 'easy';
 
-  // Internal logical dimensions (independent of CSS display size)
-  const W = 560;
-  const H = 650;
-  const CX = W / 2;
-  const CY = 240;
-  const COLS = 40;
-  const ROWS = 30;
-  const CELL = 10;
-
-  const PADDLE_Y = 545;
-  const PADDLE_H = 8;
   let PADDLE_W = DIFFICULTIES[currentDiff].paddleW;
   let paddleX = CX - PADDLE_W / 2;
   let targetPaddleX = paddleX;
-  const BALL_R = 4;
   let BALL_SPEED = DIFFICULTIES[currentDiff].ballSpeed;
   let speedMultiplier = 1.0;
 
@@ -743,14 +737,14 @@
       ctx.strokeStyle = '#e8a598';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(CX - 55, 12, 110, 28, 8);
+      ctx.roundRect(CX - 55, 8, 110, 26, 8);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#e8a598';
-      ctx.font = 'bold 15px monospace';
+      ctx.font = 'bold 14px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`COMBO x${combo}`, CX, 27);
+      ctx.fillText(`COMBO x${combo}`, CX, 21);
       ctx.restore();
     }
 
@@ -905,27 +899,10 @@
     requestAnimationFrame(loop);
   }
 
-  // Coordinate mapping accounts for CSS canvas scaling / object-fit
   function movePaddle(clientX) {
     const rect = canvas.getBoundingClientRect();
-    const displayedAspect = rect.width / rect.height;
-    const logicalAspect = W / H;
-
-    let renderWidth, renderHeight, offsetLeft;
-    if (displayedAspect > logicalAspect) {
-      // Pillarboxed
-      renderHeight = rect.height;
-      renderWidth = renderHeight * logicalAspect;
-      offsetLeft = rect.left + (rect.width - renderWidth) / 2;
-    } else {
-      // Letterboxed
-      renderWidth = rect.width;
-      renderHeight = renderWidth / logicalAspect;
-      offsetLeft = rect.left;
-    }
-
-    const scaleX = W / renderWidth;
-    const x = (clientX - offsetLeft) * scaleX;
+    const scaleX = W / rect.width;
+    const x = (clientX - rect.left) * scaleX;
     targetPaddleX = Math.max(0, Math.min(W - PADDLE_W, x - PADDLE_W / 2));
   }
 
@@ -1026,8 +1003,10 @@
     resetBtn.blur();
   });
 
+  // Start
   barSlider.value = DIFFICULTIES[currentDiff].paddleW;
   speedSlider.value = DIFFICULTIES[currentDiff].ballSpeed;
+  resizeCanvas();
   initGrid();
   resetBall();
   requestAnimationFrame(loop);
