@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Eden Grid Breaker - Offline</title>
 <meta name="theme-color" content="#0a1e5e">
 <link rel="manifest" href="manifest.json">
@@ -36,6 +36,11 @@
     --input-border: #cbd5e1;
   }
 
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     margin: 0;
     background: var(--bg-page);
@@ -44,7 +49,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    width: 100vw;
+    height: 100dvh;
     overflow: hidden;
     user-select: none;
     touch-action: none;
@@ -53,11 +59,12 @@
 
   .game-container {
     position: relative;
-    width: 560px;
-    height: 700px;
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
+    max-height: 100dvh;
     background: var(--bg-container);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -66,16 +73,30 @@
     transition: background 0.25s ease, border-color 0.25s ease;
   }
 
+  @media (min-width: 600px) {
+    .game-container {
+      height: 96dvh;
+      max-height: 780px;
+      border-radius: 14px;
+    }
+  }
+
+  /* Header controls */
+  .header-panel {
+    width: 100%;
+    padding: 8px 10px 4px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 10;
+  }
+
   .top-bar {
-    position: absolute;
-    top: 8px;
-    left: 12px;
-    right: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    z-index: 10;
-    gap: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
   }
 
   .btn-group {
@@ -89,11 +110,11 @@
     color: var(--btn-text);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    padding: 4px 7px;
+    padding: 5px 8px;
     font-family: monospace;
     font-size: 10px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
   }
 
@@ -114,31 +135,24 @@
     color: #ffffff;
     border: 1px solid #4ade80;
     font-weight: bold;
-    padding: 4px 8px;
-  }
-  .install-btn:hover {
-    background: #22c55e;
+    padding: 5px 8px;
   }
 
   .controls-row {
-    position: absolute;
-    top: 36px;
-    left: 12px;
-    right: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    z-index: 10;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .player-input {
-    width: 110px;
+    width: 105px;
     background: var(--input-bg);
     color: var(--text-accent);
     border: 1px solid var(--input-border);
     border-radius: 6px;
-    padding: 3px 6px;
+    padding: 4px 6px;
     font-family: monospace;
     font-size: 10px;
     outline: none;
@@ -150,98 +164,138 @@
 
   .sliders {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
+    flex: 1;
+    justify-content: flex-end;
   }
 
   .slider-label {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 9.5px;
+    font-size: 9px;
     color: var(--text-muted);
   }
 
   .slider-label input[type="range"] {
-    width: 68px;
+    width: 64px;
     accent-color: var(--btn-active-bg);
     cursor: pointer;
   }
 
+  /* Responsive Canvas Wrapper */
+  .canvas-wrap {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 0 4px;
+  }
+
   canvas {
     display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     cursor: none;
   }
 
+  /* Footer */
   .ui-bottom {
     width: 100%;
-    padding: 0 16px 12px 16px;
-    box-sizing: border-box;
+    padding: 4px 12px 10px 12px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
+  }
+
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-accent);
+    font-weight: bold;
+  }
+
+  .score-highlight {
+    color: var(--btn-active-bg);
   }
 
   .stats {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 10.5px;
+    font-size: 9.5px;
     color: var(--text-muted);
     border-top: 1px solid var(--border-color);
-    padding-top: 8px;
+    padding-top: 6px;
     letter-spacing: 0.3px;
-    transition: border-color 0.25s ease, color 0.25s ease;
   }
 
-  .score-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11.5px;
-    color: var(--text-accent);
-    font-weight: bold;
-    padding-bottom: 2px;
-  }
-
-  .score-highlight {
-    color: var(--btn-active-bg);
+  /* Small phones tightening */
+  @media (max-width: 420px) {
+    .diff-btn, .theme-btn, .mode-btn, .reset-btn, .color-btn, .install-btn {
+      padding: 4px 6px;
+      font-size: 9px;
+    }
+    .player-input {
+      width: 86px;
+      font-size: 9px;
+    }
+    .slider-label input[type="range"] {
+      width: 52px;
+    }
+    .score-row {
+      font-size: 10px;
+    }
+    .stats {
+      font-size: 8.5px;
+    }
   }
 </style>
 </head>
 <body>
 
 <div class="game-container">
-  <div class="top-bar">
-    <div class="btn-group">
-      <button class="diff-btn active" data-diff="easy">EASY</button>
-      <button class="diff-btn" data-diff="pro">PRO</button>
-      <button class="diff-btn" data-diff="promax">MAX</button>
+  <div class="header-panel">
+    <div class="top-bar">
+      <div class="btn-group">
+        <button class="diff-btn active" data-diff="easy">EASY</button>
+        <button class="diff-btn" data-diff="pro">PRO</button>
+        <button class="diff-btn" data-diff="promax">MAX</button>
+      </div>
+      <div class="btn-group">
+        <button class="mode-btn active" id="shapeModeBtn">SHAPES</button>
+        <button class="mode-btn" id="nameModeBtn">NAMES</button>
+        <button class="color-btn active" id="colorModeBtn">MIXED</button>
+        <button class="theme-btn" id="themeToggle">☀️</button>
+        <button class="install-btn" id="installBtn" title="Install / Download">⬇</button>
+        <button class="reset-btn" id="resetBtn">↻</button>
+      </div>
     </div>
-    <div class="btn-group">
-      <button class="mode-btn active" id="shapeModeBtn">SHAPES</button>
-      <button class="mode-btn" id="nameModeBtn">NAMES</button>
-      <button class="color-btn active" id="colorModeBtn">MIXED</button>
-      <button class="theme-btn" id="themeToggle">☀️</button>
-      <button class="install-btn" id="installBtn" title="Install / Download App">⬇</button>
-      <button class="reset-btn" id="resetBtn">↻</button>
+
+    <div class="controls-row">
+      <input type="text" id="playerName" class="player-input" placeholder="Player Name" maxlength="12" />
+      <div class="sliders">
+        <label class="slider-label">
+          BAR
+          <input type="range" id="barSlider" min="30" max="140" value="90" step="2">
+        </label>
+        <label class="slider-label">
+          SPEED
+          <input type="range" id="speedSlider" min="4" max="14" value="5" step="0.5">
+        </label>
+      </div>
     </div>
   </div>
 
-  <div class="controls-row">
-    <input type="text" id="playerName" class="player-input" placeholder="Player Name" maxlength="12" />
-    <div class="sliders">
-      <label class="slider-label">
-        BAR
-        <input type="range" id="barSlider" min="30" max="140" value="90" step="2">
-      </label>
-      <label class="slider-label">
-        SPEED
-        <input type="range" id="speedSlider" min="4" max="14" value="5" step="0.5">
-      </label>
-    </div>
+  <div class="canvas-wrap">
+    <canvas id="game" width="560" height="650"></canvas>
   </div>
-
-  <canvas id="game" width="560" height="650"></canvas>
 
   <div class="ui-bottom">
     <div class="score-row">
@@ -252,7 +306,7 @@
     <div class="stats">
       <span id="attempts">ATTEMPT 01</span>
       <span id="shapeLabel">SHAPE: CIRCLE</span>
-      <span id="status">Built by Eden v2.2</span>
+      <span id="status">Built by Eden v3.0</span>
     </div>
   </div>
 </div>
@@ -275,9 +329,8 @@
   const barSlider = document.getElementById('barSlider');
   const speedSlider = document.getElementById('speedSlider');
 
-  // PWA Install Prompt + Offline Download fallback
+  // PWA Install
   let deferredPrompt = null;
-
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
@@ -287,9 +340,7 @@
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        installBtn.innerText = '✓';
-      }
+      if (outcome === 'accepted') installBtn.innerText = '✓';
       deferredPrompt = null;
     } else {
       const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
@@ -325,7 +376,6 @@
   let score = 0;
   let bestScore = Number(localStorage.getItem('gridBreakerBest') || 0);
   bestLabel.innerText = `BEST: ${bestScore}`;
-
   let combo = 0;
   let shakeAmount = 0;
 
@@ -343,20 +393,14 @@
   let isLight = false;
   const THEMES = {
     dark: {
-      gridLineColor: '#1a1216',
-      paddleColor: '#e8a598',
-      gateColor: '#e8a598',
-      ballColor: '#ffffff',
-      aimColor: '#8a9bb0',
+      gridLineColor: '#1a1216', paddleColor: '#e8a598', gateColor: '#e8a598',
+      ballColor: '#ffffff', aimColor: '#8a9bb0',
       bannerTryBg: 'rgba(10, 14, 23, 0.85)', bannerTryText: '#e8a598',
       bannerWinBg: 'rgba(10, 14, 23, 0.9)', bannerWinText: '#4ade80'
     },
     light: {
-      gridLineColor: '#ffffff',
-      paddleColor: '#e07a68',
-      gateColor: '#e07a68',
-      ballColor: '#0f172a',
-      aimColor: '#64748b',
+      gridLineColor: '#ffffff', paddleColor: '#e07a68', gateColor: '#e07a68',
+      ballColor: '#0f172a', aimColor: '#64748b',
       bannerTryBg: 'rgba(255, 255, 255, 0.9)', bannerTryText: '#e07a68',
       bannerWinBg: 'rgba(255, 255, 255, 0.95)', bannerWinText: '#16a34a'
     }
@@ -369,9 +413,6 @@
     themeBtn.blur();
   }
   themeBtn.addEventListener('click', toggleTheme);
-  window.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() === 't' && document.activeElement !== playerNameInput) toggleTheme();
-  });
 
   // Palettes
   const PALETTES = [
@@ -384,30 +425,20 @@
     ['#2dd4bf', '#14b8a6', '#99f6e4', '#0d9488'],
     ['#fb923c', '#f97316', '#fdba74', '#ea580c']
   ];
-  const RAINBOW = [
-    '#ef4444', '#f97316', '#facc15', '#4ade80',
-    '#22d3ee', '#3b82f6', '#a855f7', '#ec4899'
-  ];
+  const RAINBOW = ['#ef4444','#f97316','#facc15','#4ade80','#22d3ee','#3b82f6','#a855f7','#ec4899'];
 
   let currentPaletteIndex = 0;
   let colorMode = 'mixed';
 
   function getBlockColor(r, c) {
-    if (colorMode === 'rainbow') {
-      return RAINBOW[(r + c) % RAINBOW.length];
-    }
+    if (colorMode === 'rainbow') return RAINBOW[(r + c) % RAINBOW.length];
     const palette = PALETTES[currentPaletteIndex];
     return palette[(r * 7 + c * 3) % palette.length];
   }
 
   colorModeBtn.addEventListener('click', () => {
-    if (colorMode === 'mixed') {
-      colorMode = 'rainbow';
-      colorModeBtn.innerText = 'RAINBOW';
-    } else {
-      colorMode = 'mixed';
-      colorModeBtn.innerText = 'MIXED';
-    }
+    colorMode = colorMode === 'mixed' ? 'rainbow' : 'mixed';
+    colorModeBtn.innerText = colorMode === 'rainbow' ? 'RAINBOW' : 'MIXED';
     colorModeBtn.blur();
   });
 
@@ -418,8 +449,11 @@
   };
   let currentDiff = 'easy';
 
-  const CX = canvas.width / 2;
-  const CY = 250;
+  // Internal logical dimensions (independent of CSS display size)
+  const W = 560;
+  const H = 650;
+  const CX = W / 2;
+  const CY = 240;
   const COLS = 40;
   const ROWS = 30;
   const CELL = 10;
@@ -474,7 +508,6 @@
   let particles = [];
   let trail = [];
   let bonusGiven = false;
-
   let bannerText = null;
   let bannerType = null;
   let bannerTimer = 0;
@@ -502,45 +535,41 @@
       case 'DIAMOND': return ax * 1.15 + ay * 1.15 < 185;
       case 'TRIANGLE':
         if (dy > 130 || dy < -150) return false;
-        const t = (dy + 150) / 280;
-        return ax < t * 165;
+        return ax < ((dy + 150) / 280) * 165;
       case 'HEXAGON': return ay < 130 && ax < 160 - ay * 0.42;
       case 'CROSS': return (ax < 50 && ay < 150) || (ay < 50 && ax < 160);
-      case 'HEART':
+      case 'HEART': {
         const x = dx / 17, y = -(dy - 10) / 17;
         return (x * x + y * y - 1) ** 3 - x * x * (y ** 3) <= 0;
-      case 'STAR':
+      }
+      case 'STAR': {
         const r = Math.sqrt(dx * dx + dy * dy);
         const angle = Math.atan2(dy, dx) + Math.PI / 2;
         return r < 115 + 48 * Math.cos(5 * angle);
-      case 'RING':
+      }
+      case 'RING': {
         const dist = Math.sqrt(dx * dx + dy * dy);
         return dist < 175 && dist > 80 && dy < 140;
-      default:
-        return dx * dx + dy * dy < 180 ** 2;
+      }
+      default: return dx * dx + dy * dy < 180 ** 2;
     }
   }
 
   function applyNameToGrid(name) {
-    const letterW = 5;
-    const gapW = 1;
+    const letterW = 5, gapW = 1;
     const totalUnits = name.length * letterW + (name.length - 1) * gapW;
-
     let pxSize = 1;
     if (totalUnits * 3 <= COLS - 4) pxSize = 3;
     else if (totalUnits * 2 <= COLS - 4) pxSize = 2;
 
     const wordW = totalUnits * pxSize;
     const wordH = 7 * pxSize;
-
     const offsetCol = Math.floor((COLS - wordW) / 2);
     const offsetRow = Math.floor((ROWS - wordH) / 2) - 2;
 
     for (let i = 0; i < name.length; i++) {
-      const ch = name[i];
-      const bitmap = FONT_5X7[ch];
+      const bitmap = FONT_5X7[name[i]];
       if (!bitmap) continue;
-
       for (let r = 0; r < 7; r++) {
         for (let c = 0; c < 5; c++) {
           if (bitmap[r][c] === '1') {
@@ -548,9 +577,7 @@
               for (let sc = 0; sc < pxSize; sc++) {
                 const gr = offsetRow + r * pxSize + sr;
                 const gc = offsetCol + i * (5 + gapW) * pxSize + c * pxSize + sc;
-                if (gr >= 0 && gr < ROWS && gc >= 0 && gc < COLS) {
-                  grid[gr][gc] = 1;
-                }
+                if (gr >= 0 && gr < ROWS && gc >= 0 && gc < COLS) grid[gr][gc] = 1;
               }
             }
           }
@@ -584,12 +611,9 @@
       for (let c = 0; c < COLS; c++) {
         const x = startX + c * CELL + CELL / 2;
         const y = startY + r * CELL + CELL / 2;
-        const dx = x - CX;
-        const dy = y - CY;
-
+        const dx = x - CX, dy = y - CY;
         const inside = shapeTest(shape, dx, dy);
         const inBottomTunnel = Math.abs(dx) < diff.tunnelHalf && dy > 65;
-
         if (inside && !inBottomTunnel) {
           grid[r][c] = Math.random() < diff.blockProb ? 1 : 0;
         }
@@ -599,20 +623,16 @@
   }
 
   function resetBall() {
-    const userBarW = Number(barSlider.value);
-    PADDLE_W = userBarW;
+    PADDLE_W = Number(barSlider.value);
     BALL_SPEED = DIFFICULTIES[currentDiff].ballSpeed * speedMultiplier;
-
-    paddleX = Math.max(0, Math.min(canvas.width - PADDLE_W, paddleX));
+    paddleX = Math.max(0, Math.min(W - PADDLE_W, paddleX));
     targetPaddleX = paddleX;
-
     ball.x = paddleX + PADDLE_W / 2;
     ball.y = PADDLE_Y - BALL_R - 2;
     ball.stuck = true;
     ball.active = true;
     combo = 0;
     trail = [];
-
     const angle = (Math.random() * 0.5 - 0.25) - Math.PI / 2;
     ball.vx = Math.cos(angle) * BALL_SPEED;
     ball.vy = Math.sin(angle) * BALL_SPEED;
@@ -645,14 +665,11 @@
 
   function draw() {
     const theme = isLight ? THEMES.light : THEMES.dark;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, W, H);
 
     ctx.save();
     if (shakeAmount > 0.2) {
-      ctx.translate(
-        (Math.random() - 0.5) * shakeAmount,
-        (Math.random() - 0.5) * shakeAmount
-      );
+      ctx.translate((Math.random() - 0.5) * shakeAmount, (Math.random() - 0.5) * shakeAmount);
     }
 
     const startX = CX - (COLS * CELL) / 2;
@@ -663,10 +680,8 @@
         if (!grid[r][c]) continue;
         const x = startX + c * CELL;
         const y = startY + r * CELL;
-
         ctx.fillStyle = getBlockColor(r, c);
         ctx.fillRect(x, y, CELL - 1.5, CELL - 1.5);
-
         ctx.strokeStyle = theme.gridLineColor;
         ctx.lineWidth = 0.5;
         ctx.strokeRect(x, y, CELL - 1.5, CELL - 1.5);
@@ -693,9 +708,8 @@
 
     for (let i = 0; i < trail.length; i++) {
       const t = trail[i];
-      const alpha = (i + 1) / trail.length * 0.45;
       ctx.fillStyle = theme.ballColor;
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = ((i + 1) / trail.length) * 0.45;
       ctx.beginPath();
       ctx.arc(t.x, t.y, BALL_R * (0.4 + 0.6 * (i / trail.length)), 0, Math.PI * 2);
       ctx.fill();
@@ -732,7 +746,6 @@
       ctx.roundRect(CX - 55, 12, 110, 28, 8);
       ctx.fill();
       ctx.stroke();
-
       ctx.fillStyle = '#e8a598';
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
@@ -745,7 +758,6 @@
       const isWin = bannerType === 'win';
       const bg = isWin ? theme.bannerWinBg : theme.bannerTryBg;
       const fg = isWin ? theme.bannerWinText : theme.bannerTryText;
-
       ctx.save();
       ctx.fillStyle = bg;
       ctx.strokeStyle = fg;
@@ -754,7 +766,6 @@
       ctx.roundRect(CX - 85, CY - 24, 170, 48, 10);
       ctx.fill();
       ctx.stroke();
-
       ctx.fillStyle = fg;
       ctx.font = 'bold 16px monospace';
       ctx.textAlign = 'center';
@@ -782,21 +793,19 @@
       const center = paddleX + PADDLE_W / 2;
       PADDLE_W = newW;
       paddleX = center - PADDLE_W / 2;
-      targetPaddleX = Math.max(0, Math.min(canvas.width - PADDLE_W, targetPaddleX));
+      targetPaddleX = Math.max(0, Math.min(W - PADDLE_W, targetPaddleX));
     }
 
     paddleX += (targetPaddleX - paddleX) * 0.25;
-    paddleX = Math.max(0, Math.min(canvas.width - PADDLE_W, paddleX));
+    paddleX = Math.max(0, Math.min(W - PADDLE_W, paddleX));
 
     if (ball.stuck && ball.active) {
       ball.x = paddleX + PADDLE_W / 2;
       ball.y = PADDLE_Y - BALL_R - 2;
       BALL_SPEED = DIFFICULTIES[currentDiff].ballSpeed * speedMultiplier;
       const currentMag = Math.hypot(ball.vx, ball.vy) || 1;
-      const dirX = ball.vx / currentMag;
-      const dirY = ball.vy / currentMag;
-      ball.vx = dirX * BALL_SPEED;
-      ball.vy = dirY * BALL_SPEED;
+      ball.vx = (ball.vx / currentMag) * BALL_SPEED;
+      ball.vy = (ball.vy / currentMag) * BALL_SPEED;
     }
 
     if (ball.active && !ball.stuck) {
@@ -806,18 +815,10 @@
       trail.push({ x: ball.x, y: ball.y });
       if (trail.length > 8) trail.shift();
 
-      if (ball.x - BALL_R < 0) {
-        ball.x = BALL_R;
-        ball.vx *= -1;
-      } else if (ball.x + BALL_R > canvas.width) {
-        ball.x = canvas.width - BALL_R;
-        ball.vx *= -1;
-      }
+      if (ball.x - BALL_R < 0) { ball.x = BALL_R; ball.vx *= -1; }
+      else if (ball.x + BALL_R > W) { ball.x = W - BALL_R; ball.vx *= -1; }
 
-      if (ball.y - BALL_R < 0) {
-        ball.y = BALL_R;
-        ball.vy *= -1;
-      }
+      if (ball.y - BALL_R < 0) { ball.y = BALL_R; ball.vy *= -1; }
 
       if (
         ball.vy > 0 &&
@@ -829,7 +830,6 @@
         const hitPos = (ball.x - (paddleX + PADDLE_W / 2)) / (PADDLE_W / 2);
         const clamped = Math.max(-0.85, Math.min(0.85, hitPos));
         const bounceAngle = clamped * (Math.PI / 3);
-
         ball.vx = Math.sin(bounceAngle) * BALL_SPEED;
         ball.vy = -Math.cos(bounceAngle) * BALL_SPEED;
         ball.y = PADDLE_Y - BALL_R - 1;
@@ -844,20 +844,16 @@
       if (row >= 0 && row < ROWS && col >= 0 && col < COLS && grid[row][col]) {
         const blockColor = getBlockColor(row, col);
         grid[row][col] = 0;
-
         combo++;
         shakeAmount = Math.min(8, 1.2 + combo * 0.7);
         spawnParticles(ball.x, ball.y, blockColor, 4 + Math.min(6, combo));
-
-        const mult = Math.min(5, combo);
-        addPoints(DIFFICULTIES[currentDiff].pointsPerBlock * mult);
+        addPoints(DIFFICULTIES[currentDiff].pointsPerBlock * Math.min(5, combo));
 
         if (!bonusGiven && countBlocks() === 0) {
           bonusGiven = true;
           addPoints(100);
           shakeAmount = 8;
           showBanner('WINNER!', 'win', 1200);
-
           setTimeout(() => {
             if (gameMode === 'name') currentNameIndex = (currentNameIndex + 1) % NAMES.length;
             else currentShapeIndex = (currentShapeIndex + 1) % SHAPES.length;
@@ -873,24 +869,19 @@
 
         if (prevRow !== row) ball.vy *= -1;
         if (prevCol !== col) ball.vx *= -1;
-        if (prevRow === row && prevCol === col) {
-          ball.vx *= -1;
-          ball.vy *= -1;
-        }
+        if (prevRow === row && prevCol === col) { ball.vx *= -1; ball.vy *= -1; }
       }
 
-      if (ball.y > canvas.height + 30) {
+      if (ball.y > H + 30) {
         ball.active = false;
         attempts++;
         combo = 0;
         document.getElementById('attempts').innerText = `ATTEMPT ${String(attempts).padStart(2, '0')}`;
         showBanner('TRY AGAIN', 'try', 1000);
 
-        if (gameMode === 'name') {
-          currentNameIndex = (currentNameIndex + 1) % NAMES.length;
-        } else {
-          currentShapeIndex = (currentShapeIndex + 1) % SHAPES.length;
-        }
+        if (gameMode === 'name') currentNameIndex = (currentNameIndex + 1) % NAMES.length;
+        else currentShapeIndex = (currentShapeIndex + 1) % SHAPES.length;
+
         initGrid();
         setTimeout(resetBall, 500);
       }
@@ -914,11 +905,28 @@
     requestAnimationFrame(loop);
   }
 
+  // Coordinate mapping accounts for CSS canvas scaling / object-fit
   function movePaddle(clientX) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const x = (clientX - rect.left) * scaleX;
-    targetPaddleX = Math.max(0, Math.min(canvas.width - PADDLE_W, x - PADDLE_W / 2));
+    const displayedAspect = rect.width / rect.height;
+    const logicalAspect = W / H;
+
+    let renderWidth, renderHeight, offsetLeft;
+    if (displayedAspect > logicalAspect) {
+      // Pillarboxed
+      renderHeight = rect.height;
+      renderWidth = renderHeight * logicalAspect;
+      offsetLeft = rect.left + (rect.width - renderWidth) / 2;
+    } else {
+      // Letterboxed
+      renderWidth = rect.width;
+      renderHeight = renderWidth / logicalAspect;
+      offsetLeft = rect.left;
+    }
+
+    const scaleX = W / renderWidth;
+    const x = (clientX - offsetLeft) * scaleX;
+    targetPaddleX = Math.max(0, Math.min(W - PADDLE_W, x - PADDLE_W / 2));
   }
 
   canvas.addEventListener('mousemove', (e) => movePaddle(e.clientX));
@@ -936,20 +944,9 @@
 
   window.addEventListener('keydown', (e) => {
     if (document.activeElement === playerNameInput) return;
-
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault();
-      launchBall();
-      return;
-    }
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      targetPaddleX = Math.max(0, targetPaddleX - 35);
-    }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      targetPaddleX = Math.min(canvas.width - PADDLE_W, targetPaddleX + 35);
-    }
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); launchBall(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); targetPaddleX = Math.max(0, targetPaddleX - 35); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); targetPaddleX = Math.min(W - PADDLE_W, targetPaddleX + 35); }
     if (e.key.toLowerCase() === 'r') resetGame();
   });
 
@@ -980,11 +977,9 @@
       diffBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentDiff = btn.dataset.diff;
-
       syncSlidersToDifficulty();
       paddleX = CX - PADDLE_W / 2;
       targetPaddleX = paddleX;
-
       resetGame();
       btn.blur();
     });
@@ -994,7 +989,7 @@
     const newW = Number(barSlider.value);
     const center = paddleX + PADDLE_W / 2;
     PADDLE_W = newW;
-    paddleX = Math.max(0, Math.min(canvas.width - PADDLE_W, center - PADDLE_W / 2));
+    paddleX = Math.max(0, Math.min(W - PADDLE_W, center - PADDLE_W / 2));
     targetPaddleX = paddleX;
   });
 
